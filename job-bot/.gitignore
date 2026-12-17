@@ -5,3 +5,7 @@ __pycache__/
 data/seen_jobs.json
 data/reports/
 data/drafts/
+data/resume.pdf
+data/profile.json
+autoapply/*.png
+autoapply/*.json
