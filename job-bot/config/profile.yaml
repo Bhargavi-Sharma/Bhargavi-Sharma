@@ -72,6 +72,19 @@ exclude_description_patterns:
   - "new york city metro"
   - "washington,? d\\.?c\\.? metro"
 
+  # Found auditing postings for the auto-apply build: the keyword/skill
+  # scorer doesn't read seniority or onsite-attendance requirements, so a
+  # Notion posting asking for "5+ years of experience" and specific
+  # in-office "Anchor Days" scored as a strong match despite being
+  # unreachable on both counts for a 2-year-experience, India-remote
+  # candidate. These patterns catch postings that spell out a minimum
+  # years-of-experience bar above what's realistic to stretch for, or an
+  # explicit in-office attendance requirement.
+  - "\\b(minimum of |at least )?([4-9]|1[0-9])\\+?\\s*years?\\b.{0,40}experience"
+  - "\\banchor days?\\b"
+  - "\\bin[- ]office\\b.{0,30}(requirement|required|days?)"
+  - "\\b[2-9]\\s*days? (a|per) week in (the |our )?office\\b"
+
 # Skill keywords the matcher searches for in title + description, with
 # weights. Pulled from the TECHNICAL SKILLS section of the resume.
 skill_weights:

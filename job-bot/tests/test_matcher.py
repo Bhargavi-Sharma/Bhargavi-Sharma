@@ -96,6 +96,46 @@ def test_score_job_drops_disqualifying_description():
     assert score_job(job, profile) is None
 
 
+def test_description_disqualified_catches_high_years_of_experience_requirement():
+    # Found via the auto-apply build: a Notion posting asking for "5+
+    # years of experience" scored as a strong skill match despite being
+    # unreachable for a 2-year-experience candidate -- the scorer never
+    # read seniority language, only skill keywords.
+    profile = {
+        **PROFILE,
+        "exclude_description_patterns": [
+            r"\b(minimum of |at least )?([4-9]|1[0-9])\+?\s*years?\b.{0,40}experience"
+        ],
+    }
+    assert description_disqualified(
+        "5+ years of experience as a data engineer building core datasets.", profile
+    ) is True
+
+
+def test_description_disqualified_allows_reachable_years_of_experience():
+    profile = {
+        **PROFILE,
+        "exclude_description_patterns": [
+            r"\b(minimum of |at least )?([4-9]|1[0-9])\+?\s*years?\b.{0,40}experience"
+        ],
+    }
+    assert description_disqualified(
+        "2+ years of experience with AWS, Python, and SQL.", profile
+    ) is False
+
+
+def test_description_disqualified_catches_in_office_anchor_days():
+    # Same Notion posting: "We work from our offices on Mondays, Tuesdays
+    # and Thursdays (our Anchor Days)" -- not reachable for a
+    # remote/India-based candidate, and not caught by the existing
+    # metro-area patterns since no city name is required to trigger it.
+    profile = {**PROFILE, "exclude_description_patterns": [r"\banchor days?\b"]}
+    assert description_disqualified(
+        "We work from our offices on Mondays, Tuesdays and Thursdays (our Anchor Days).",
+        profile,
+    ) is True
+
+
 def test_score_jobs_sorted_descending():
     jobs = [
         {"title": "Data Engineer", "description": "BigQuery Power BI", "company": "A"},
